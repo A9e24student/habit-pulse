@@ -1,1227 +1,1023 @@
 <!DOCTYPE html>
-<html lang="ja" class="antialiased">
+<html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>HabitPulse - 習慣・健康管理</title>
-
-  <!-- iOS PWA / ホーム画面追加用メタタグ -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="HabitPulse" />
-  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-
-  <!-- PWA マニフェスト（Data URIで単一ファイル内に埋め込み） -->
-  <link rel="manifest" id="pwa-manifest" />
-
-  <!-- Google Fonts (Inter & Noto Sans JP) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans JP', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-          colors: {
-            ios: {
-              bgLight: '#F2F2F7',
-              cardLight: '#FFFFFF',
-              bgDark: '#000000',
-              cardDark: '#1C1C1E',
-              elevatedDark: '#2C2C2E',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HabitPulse">
+  <meta name="theme-color" content="#0F172A">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f525.png">
+  <title>HabitPulse - 習慣＆健康管理</title>
   <style>
-    /* iOSセーフエリア対応 & スクロール制御 */
     :root {
-      --sat: env(safe-area-inset-top, 20px);
-      --sab: env(safe-area-inset-bottom, 20px);
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-hover: #334155;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --primary: #38BDF8;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     body {
-      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 84px);
+      min-height: 100vh;
     }
 
-    .safe-pt {
-      padding-top: max(16px, env(safe-area-inset-top));
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 16px;
     }
 
-    .safe-pb {
-      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
     }
 
-    .nav-pb {
-      padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* カスタムスクロールバー非表示（横スクロール用） */
-    .no-scrollbar::-webkit-scrollbar {
+    .add-btn {
+      background: var(--primary);
+      color: #0F172A;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 22px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Week Strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      padding: 10px 8px;
+      border-radius: 16px;
+    }
+
+    .day-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .day-item.active {
+      background: var(--primary);
+      color: #0F172A;
+      font-weight: bold;
+    }
+
+    .day-name {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .day-num {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    /* Progress Card */
+    .progress-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 72px;
+      height: 72px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: #334155;
+      stroke-width: 7;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--success);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 188.5;
+      stroke-dashoffset: 188.5;
+      transition: stroke-dashoffset 0.4s ease;
+    }
+
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .progress-info h2 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+    }
+
+    .progress-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Habit List */
+    .habit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .habit-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      transition: transform 0.15s, background-color 0.2s;
+    }
+
+    .habit-card.completed {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(30, 41, 59, 0.7);
+    }
+
+    .habit-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .habit-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+
+    .habit-details {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .habit-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .habit-card.completed .habit-title {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .habit-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .reminder-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .habit-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .edit-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    .check-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      background: transparent;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .habit-card.completed .check-btn {
+      background: var(--success);
+      border-color: var(--success);
+      color: #0F172A;
+      font-weight: bold;
+    }
+
+    /* Heatmap View */
+    .heatmap-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .heatmap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      grid-auto-flow: column;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .heat-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: #334155;
+    }
+
+    /* Settings View */
+    .settings-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .settings-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+    }
+
+    .settings-card p {
+      margin: 0 0 14px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #0F172A;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: #334155;
+    }
+
+    textarea.code-box {
+      width: 100%;
+      height: 90px;
+      background: #0F172A;
+      color: #38BDF8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      font-family: monospace;
+      margin-bottom: 10px;
+      user-select: all;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 calc(var(--safe-bottom) + 6px);
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 24px 24px 0 0;
+      padding: 22px 20px calc(var(--safe-bottom) + 20px);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0 0 16px 0;
+      font-size: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: #0F172A;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+    }
+
+    .weekday-selector {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .wd-btn {
+      padding: 10px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0F172A;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wd-btn.selected {
+      background: var(--primary);
+      color: #0F172A;
+      border-color: var(--primary);
+    }
+
+    .color-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+    }
+
+    .color-dot.selected {
+      border-color: #FFF;
+    }
+
+    .view {
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
 
-    /* 達成時のバウンスアニメーション */
-    @keyframes popBounce {
-      0% { transform: scale(1); }
-      40% { transform: scale(0.92); }
-      75% { transform: scale(1.06); }
-      100% { transform: scale(1); }
-    }
-    .animate-pop {
-      animation: popBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    /* モーダルスライドアップ */
-    @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0.5; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .animate-slide-up {
-      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    /* プログレスリングのトランジション */
-    .progress-ring-circle {
-      transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
+    .view.active {
+      display: block;
     }
   </style>
 </head>
-<body class="bg-ios-bgLight dark:bg-ios-bgDark text-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+<body>
 
-  <!-- アプリコンテナ（PC表示時はiPhoneサイズ風に中央配置して見やすくする） -->
-  <div id="app" class="w-full max-w-md mx-auto min-h-screen flex flex-col relative bg-ios-bgLight dark:bg-ios-bgDark shadow-2xl sm:border-x sm:border-slate-200 dark:sm:border-zinc-800">
-
-    <!-- ヘッダー -->
-    <header class="sticky top-0 z-20 backdrop-blur-xl bg-ios-bgLight/85 dark:bg-ios-bgDark/85 border-b border-slate-200/70 dark:border-zinc-800/80 safe-pt px-5 pb-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <p id="header-subtitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">TODAY</p>
-          <h1 id="header-title" class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">今日の習慣</h1>
-        </div>
-        <div class="flex items-center gap-2">
-          <!-- ダークモード切替ボタン -->
-          <button id="theme-toggle-btn" aria-label="テーマ切替" class="p-2.5 rounded-full bg-white dark:bg-ios-cardDark text-slate-700 dark:text-zinc-200 shadow-sm border border-slate-200/60 dark:border-zinc-800 active:scale-95 transition">
-            <i data-lucide="moon" class="w-5 h-5 hidden dark:block text-amber-400"></i>
-            <i data-lucide="sun" class="w-5 h-5 block dark:hidden text-amber-500"></i>
-          </button>
-          <!-- 新規習慣追加ボタン -->
-          <button id="open-add-modal-btn" aria-label="習慣を追加" class="p-2.5 rounded-full bg-blue-600 text-white shadow-md shadow-blue-600/25 active:scale-95 transition flex items-center justify-center">
-            <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
-          </button>
-        </div>
-      </div>
+<div class="container">
+  <!-- View 1: Today -->
+  <div id="view-today" class="view active">
+    <header>
+      <h1>🔥 HabitPulse</h1>
+      <button class="add-btn" onclick="openModal()">＋</button>
     </header>
 
-    <!-- メインコンテンツエリア -->
-    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-5">
+    <div class="week-strip" id="week-strip"></div>
 
-      <!-- ==================== タブ1: 今日の記録 (TODAY) ==================== -->
-      <section id="view-today" class="space-y-5">
-
-        <!-- 週間日付セレクター（過去日付への切り替え用） -->
-        <div class="bg-white dark:bg-ios-cardDark rounded-2xl p-3 shadow-sm border border-slate-200/50 dark:border-zinc-800/80">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span id="selected-date-label" class="text-xs font-bold text-blue-600 dark:text-blue-400">今日</span>
-            <button id="jump-today-btn" class="text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-blue-600 hidden">今日に戻る</button>
-          </div>
-          <div id="week-strip" class="grid grid-cols-7 gap-1 text-center">
-            <!-- JSで7日分の日付ボタンを描画 -->
-          </div>
-        </div>
-
-        <!-- 達成率サマリーカード（Streaks風プログレスリング） -->
-        <div class="bg-white dark:bg-ios-cardDark rounded-3xl p-5 shadow-sm border border-slate-200/50 dark:border-zinc-800/80 flex items-center justify-between">
-          <div class="space-y-1.5">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <i data-lucide="flame" class="w-3.5 h-3.5 fill-current"></i>
-              <span id="total-streak-badge">継続中</span>
-            </span>
-            <h2 id="summary-headline" class="text-lg font-bold text-slate-900 dark:text-white">今日も一歩ずつ！</h2>
-            <p id="summary-subtext" class="text-xs text-slate-500 dark:text-zinc-400">0 / 4 件の習慣を達成</p>
-          </div>
-
-          <!-- SVGプログレスリング -->
-          <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
-            <svg class="w-20 h-20" viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="32" stroke="currentColor" stroke-width="7" fill="transparent" class="text-slate-100 dark:text-zinc-800" />
-              <circle id="progress-ring" cx="40" cy="40" r="32" stroke="#10b981" stroke-width="7" stroke-linecap="round" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06" class="progress-ring-circle" />
-            </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center">
-              <span id="progress-percent" class="text-base font-extrabold text-slate-900 dark:text-white">0%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- カテゴリフィルター -->
-        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-          <button data-cat="all" class="cat-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shrink-0 transition">すべて</button>
-          <button data-cat="運動" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-cardDark text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-800 shrink-0 transition">🏃 運動</button>
-          <button data-cat="水分" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-cardDark text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-800 shrink-0 transition">💧 水分</button>
-          <button data-cat="睡眠" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-cardDark text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-800 shrink-0 transition">🌙 睡眠</button>
-          <button data-cat="食事" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-cardDark text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-800 shrink-0 transition">🥗 食事</button>
-          <button data-cat="その他" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-cardDark text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-800 shrink-0 transition">✨ その他</button>
-        </div>
-
-        <!-- 習慣リスト -->
-        <div id="habit-list" class="space-y-3">
-          <!-- JSで習慣カードを描画 -->
-        </div>
-
-        <!-- 習慣が空のときの表示 -->
-        <div id="empty-state" class="hidden text-center py-12 px-4 bg-white dark:bg-ios-cardDark rounded-3xl border border-dashed border-slate-300 dark:border-zinc-700">
-          <div class="text-4xl mb-3">🌱</div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">習慣が登録されていません</h3>
-          <p class="text-xs text-slate-500 dark:text-zinc-400 mb-4">右上の「＋」ボタンから新しい健康習慣を追加しましょう。</p>
-          <button onclick="openHabitModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold shadow-sm">最初の習慣を追加</button>
-        </div>
-      </section>
-
-      <!-- ==================== タブ2: 分析・ヒートマップ (STATS) ==================== -->
-      <section id="view-stats" class="hidden space-y-5">
-        <!-- 全体サマリーカード -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="bg-white dark:bg-ios-cardDark rounded-2xl p-3.5 shadow-sm border border-slate-200/50 dark:border-zinc-800/80 text-center">
-            <p class="text-[11px] font-medium text-slate-500 dark:text-zinc-400">週間達成率</p>
-            <p id="stat-weekly-rate" class="text-xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">0%</p>
-          </div>
-          <div class="bg-white dark:bg-ios-cardDark rounded-2xl p-3.5 shadow-sm border border-slate-200/50 dark:border-zinc-800/80 text-center">
-            <p class="text-[11px] font-medium text-slate-500 dark:text-zinc-400">累計達成数</p>
-            <p id="stat-total-completions" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0回</p>
-          </div>
-          <div class="bg-white dark:bg-ios-cardDark rounded-2xl p-3.5 shadow-sm border border-slate-200/50 dark:border-zinc-800/80 text-center">
-            <p class="text-[11px] font-medium text-slate-500 dark:text-zinc-400">最長連続記録</p>
-            <p id="stat-best-streak" class="text-xl font-extrabold text-amber-500 mt-1">0日</p>
-          </div>
-        </div>
-
-        <!-- 習慣ごとのHabitKit風ヒートマップ一覧 -->
-        <div class="space-y-4" id="heatmap-container">
-          <!-- JSで各習慣のヒートマップカードを描画 -->
-        </div>
-      </section>
-
-      <!-- ==================== タブ3: 設定・PWAガイド (SETTINGS) ==================== -->
-      <section id="view-settings" class="hidden space-y-5">
-
-        <!-- iPhoneホーム画面追加ガイド -->
-        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-3xl p-5 shadow-lg">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-xl">📱</div>
-            <div>
-              <h3 class="font-bold text-base">iPhoneアプリとして使う</h3>
-              <p class="text-xs text-blue-100">ホーム画面に追加して全画面で快適起動</p>
-            </div>
-          </div>
-          <ol class="text-xs space-y-2 text-blue-50 bg-black/15 rounded-2xl p-3.5">
-            <li class="flex items-start gap-2">
-              <span class="font-bold bg-white/20 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px]">1</span>
-              <span>Safariの画面下部にある<strong>「共有ボタン（□に↑）」</strong>をタップします。</span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="font-bold bg-white/20 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px]">2</span>
-              <span>メニューを下にスクロールし、<strong>「ホーム画面に追加」</strong>を選択します。</span>
-            </li>
-            <li class="flex items-start gap-2">
-              <span class="font-bold bg-white/20 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[11px]">3</span>
-              <span>右上の<strong>「追加」</strong>をタップすると、アプリアイコンが作成されます。</span>
-            </li>
-          </ol>
-        </div>
-
-        <!-- データのバックアップ＆復元 -->
-        <div class="bg-white dark:bg-ios-cardDark rounded-3xl p-5 shadow-sm border border-slate-200/50 dark:border-zinc-800/80 space-y-4">
-          <div>
-            <h3 class="font-bold text-base text-slate-900 dark:text-white">データのバックアップ・復元</h3>
-            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">記録データは端末内に自動保存されます。機種変更やキャッシュ削除に備えてJSONで保存できます。</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <button id="export-json-btn" class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-100 dark:bg-ios-elevatedDark text-slate-800 dark:text-white text-xs font-bold active:scale-95 transition">
-              <i data-lucide="download" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
-              <span>書き出し (JSON)</span>
-            </button>
-            <label class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-100 dark:bg-ios-elevatedDark text-slate-800 dark:text-white text-xs font-bold active:scale-95 transition cursor-pointer">
-              <i data-lucide="upload" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-              <span>読み込み (復元)</span>
-              <input type="file" id="import-json-input" accept=".json" class="hidden" />
-            </label>
-          </div>
-        </div>
-
-        <!-- サンプルデータ再生成 / リセット -->
-        <div class="bg-white dark:bg-ios-cardDark rounded-3xl p-5 shadow-sm border border-slate-200/50 dark:border-zinc-800/80 space-y-3">
-          <h3 class="font-bold text-base text-slate-900 dark:text-white">デモ・データ管理</h3>
-          <button id="load-demo-btn" class="w-full py-3 px-4 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span>サンプル習慣＆過去30日分のデモ記録を復元</span>
-          </button>
-          <button id="reset-all-btn" class="w-full py-3 px-4 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-            <span>すべてのデータを初期化</span>
-          </button>
-        </div>
-
-      </section>
-    </main>
-
-    <!-- 下部タブナビゲーション（iOS TabBar風） -->
-    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-20 backdrop-blur-xl bg-white/90 dark:bg-ios-cardDark/90 border-t border-slate-200/70 dark:border-zinc-800/80 nav-pb pt-2 px-6">
-      <div class="grid grid-cols-3 gap-2">
-        <button data-tab="today" class="nav-btn active flex flex-col items-center justify-center py-1 text-blue-600 dark:text-blue-400 transition">
-          <i data-lucide="check-circle-2" class="w-6 h-6 mb-0.5"></i>
-          <span class="text-[10px] font-bold">今日</span>
-        </button>
-        <button data-tab="stats" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400 dark:text-zinc-500 transition">
-          <i data-lucide="layout-grid" class="w-6 h-6 mb-0.5"></i>
-          <span class="text-[10px] font-bold">記録・履歴</span>
-        </button>
-        <button data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400 dark:text-zinc-500 transition">
-          <i data-lucide="settings" class="w-6 h-6 mb-0.5"></i>
-          <span class="text-[10px] font-bold">設定</span>
-        </button>
+    <div class="progress-card">
+      <div class="ring-wrap">
+        <svg>
+          <circle class="ring-bg" cx="36" cy="36" r="30"></circle>
+          <circle class="ring-fg" id="progress-ring" cx="36" cy="36" r="30"></circle>
+        </svg>
+        <div class="ring-text" id="progress-percent">0%</div>
       </div>
-    </nav>
-
-    <!-- ==================== 習慣追加・編集モーダル ==================== -->
-    <div id="habit-modal" class="fixed inset-0 z-50 hidden">
-      <div id="modal-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
-      <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-ios-cardDark rounded-t-3xl p-6 safe-pb shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
-        <div class="w-10 h-1 bg-slate-300 dark:bg-zinc-700 rounded-full mx-auto mb-4"></div>
-
-        <div class="flex items-center justify-between mb-5">
-          <h2 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">新しい習慣を追加</h2>
-          <button id="close-modal-btn" class="p-2 rounded-full bg-slate-100 dark:bg-ios-elevatedDark text-slate-500 dark:text-zinc-400">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <form id="habit-form" class="space-y-4">
-          <input type="hidden" id="habit-id" />
-
-          <!-- 習慣名 -->
-          <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-zinc-300 mb-1.5">習慣の名前</label>
-            <input type="text" id="habit-name" required maxlength="30" placeholder="例：毎日8,000歩歩く" class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-ios-elevatedDark text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-
-          <!-- カテゴリ -->
-          <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-zinc-300 mb-1.5">カテゴリ</label>
-            <div class="grid grid-cols-5 gap-1.5" id="category-selector">
-              <button type="button" data-val="運動" class="cat-option py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">運動</button>
-              <button type="button" data-val="水分" class="cat-option py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-ios-elevatedDark text-slate-600 dark:text-zinc-300">水分</button>
-              <button type="button" data-val="睡眠" class="cat-option py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-ios-elevatedDark text-slate-600 dark:text-zinc-300">睡眠</button>
-              <button type="button" data-val="食事" class="cat-option py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-ios-elevatedDark text-slate-600 dark:text-zinc-300">食事</button>
-              <button type="button" data-val="その他" class="cat-option py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-ios-elevatedDark text-slate-600 dark:text-zinc-300">その他</button>
-            </div>
-            <input type="hidden" id="habit-category" value="運動" />
-          </div>
-
-          <!-- 絵文字アイコン選択 -->
-          <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-zinc-300 mb-1.5">アイコン</label>
-            <div id="emoji-picker" class="grid grid-cols-8 gap-1.5 bg-slate-100 dark:bg-ios-elevatedDark p-2.5 rounded-2xl">
-              <!-- JSで絵文字ボタン生成 -->
-            </div>
-            <input type="hidden" id="habit-icon" value="🚶" />
-          </div>
-
-          <!-- テーマカラー選択 -->
-          <div>
-            <label class="block text-xs font-bold text-slate-600 dark:text-zinc-300 mb-1.5">テーマカラー</label>
-            <div id="color-picker" class="flex items-center justify-between bg-slate-100 dark:bg-ios-elevatedDark p-3 rounded-2xl">
-              <!-- JSでカラーボタン生成 -->
-            </div>
-            <input type="hidden" id="habit-color" value="#10b981" />
-          </div>
-
-          <!-- 保存・削除ボタン -->
-          <div class="pt-2 flex items-center gap-2.5">
-            <button type="button" id="delete-habit-btn" class="hidden py-3.5 px-4 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-sm active:scale-95 transition">
-              削除
-            </button>
-            <button type="submit" class="flex-1 py-3.5 px-5 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-600/25 active:scale-95 transition">
-              保存する
-            </button>
-          </div>
-        </form>
+      <div class="progress-info">
+        <h2 id="selected-date-label">今日の達成状況</h2>
+        <p id="progress-subtext">0 / 0 個完了</p>
       </div>
     </div>
 
-    <!-- カスタム確認ダイアログ（alert/confirm代替） -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-5">
-      <div class="absolute inset-0 bg-black/50 backdrop-blur-xs" onclick="closeConfirmModal()"></div>
-      <div class="relative bg-white dark:bg-ios-cardDark rounded-3xl p-6 max-w-xs w-full shadow-2xl text-center space-y-4">
-        <h3 id="confirm-title" class="text-base font-extrabold text-slate-900 dark:text-white">確認</h3>
-        <p id="confirm-message" class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed"></p>
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-ios-elevatedDark text-slate-700 dark:text-zinc-300 text-xs font-bold">キャンセル</button>
-          <button id="confirm-ok-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">実行する</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- トースト通知 -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px]">
-      <div class="bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold px-4 py-2.5 rounded-full shadow-lg backdrop-blur-md flex items-center gap-2">
-        <span id="toast-icon">✅</span>
-        <span id="toast-text">保存しました</span>
-      </div>
-    </div>
-
+    <div class="habit-list" id="habit-list"></div>
   </div>
 
-  <script>
-    // =========================================================================
-    // 1. PWA Manifest 動的生成（単一HTML完結のためData URIとして注入）
-    // =========================================================================
-    (function setupPWAManifest() {
-      const manifest = {
-        name: "HabitPulse - 習慣・健康管理",
-        short_name: "HabitPulse",
-        description: "毎日の健康習慣をタップで記録し、ストリークとヒートマップで可視化するアプリ",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#000000",
-        theme_color: "#2563eb",
-        icons: [
-          {
-            src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
-              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2563eb"/><path d="M150 265l72 72 140-152" stroke="#ffffff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
-            ),
-            sizes: "512x512",
-            type: "image/svg+xml"
-          }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const manifestURL = URL.createObjectURL(blob);
-      document.getElementById('pwa-manifest').setAttribute('href', manifestURL);
-    })();
+  <!-- View 2: History -->
+  <div id="view-history" class="view">
+    <header>
+      <h1>📊 記録・ヒートマップ</h1>
+    </header>
+    <div id="heatmap-container"></div>
+  </div>
 
-    // =========================================================================
-    // 2. 状態管理 & 定数定義
-    // =========================================================================
-    const STORAGE_KEY = 'habitpulse_data_v1';
-    const THEME_KEY = 'habitpulse_theme';
+  <!-- View 3: Settings & Web Push -->
+  <div id="view-settings" class="view">
+    <header>
+      <h1>⚙️ 設定・プッシュ通知</h1>
+    </header>
 
-    const EMOJI_CHOICES = [
-      '🚶', '🏃', '💪', '🧘', '💧', '🍵', '😴', '🌙',
-      '🥗', '🍎', '💊', '🦷', '⚖️', '📵', '📖', '✨'
-    ];
+    <div class="settings-card">
+      <h3>🔔 iPhone Web Push 通知設定</h3>
+      <p>ホーム画面に追加したアプリから起動した状態で、通知を許可してください。設定した曜日・時間のスケジュールデータもここから書き出せます。</p>
+      <div class="status-pill" id="push-status">通知ステータス: 確認中...</div>
+      <button class="btn btn-primary" onclick="enableWebPush()">通知を許可して購読情報を取得</button>
+      <button class="btn btn-secondary" onclick="sendTestNotification()">テスト通知を送信（即時プレビュー）</button>
 
-    const COLOR_CHOICES = [
-      { name: 'エメラルド', hex: '#10b981' },
-      { name: 'ブルー', hex: '#3b82f6' },
-      { name: 'インディゴ', hex: '#6366f1' },
-      { name: 'パープル', hex: '#a855f7' },
-      { name: 'ローズ', hex: '#f43f5e' },
-      { name: 'アンバー', hex: '#f59e0b' },
-      { name: 'シアン', hex: '#06b6d4' }
-    ];
+      <label style="font-size:12px; color:#94A3B8; display:block; margin:10px 0 4px;">Push購読データ & リマインダースケジュール (JSON)</label>
+      <textarea class="code-box" id="push-export-box" readonly placeholder="「通知を許可」を押すとここにPush送信先情報とリマインダー一覧が生成されます"></textarea>
+      <button class="btn btn-secondary" onclick="copyPushConfig()">スケジュール＆購読JSONをコピー</button>
+    </div>
 
-    let appState = {
-      habits: [],
-      selectedDate: getTodayStr(), // YYYY-MM-DD
-      activeTab: 'today',
-      activeCategory: 'all'
-    };
+    <div class="settings-card">
+      <h3>💾 データバックアップ</h3>
+      <p>記録データはiPhone内に自動保存されます。定期的なJSONバックアップをおすすめします。</p>
+      <button class="btn btn-secondary" onclick="exportData()">記録データをJSONでダウンロード</button>
+      <button class="btn btn-danger" onclick="resetAllData()">すべてのデータを初期化</button>
+    </div>
+  </div>
+</div>
 
-    // =========================================================================
-    // 3. 日付ユーティリティ関数
-    // =========================================================================
-    function formatDateStr(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchView('today', this)">
+    <span class="nav-icon">✅</span>
+    <span>今日</span>
+  </button>
+  <button class="nav-item" onclick="switchView('history', this)">
+    <span class="nav-icon">🟩</span>
+    <span>記録・履歴</span>
+  </button>
+  <button class="nav-item" onclick="switchView('settings', this)">
+    <span class="nav-icon">⚙️</span>
+    <span>設定・通知</span>
+  </button>
+</nav>
 
-    function getTodayStr() {
-      return formatDateStr(new Date());
-    }
+<!-- Add/Edit Habit Modal -->
+<div class="modal-backdrop" id="habit-modal">
+  <div class="modal">
+    <h2 id="modal-title">新しい習慣を追加</h2>
+    <input type="hidden" id="edit-habit-id">
 
-    function addDays(dateStr, delta) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      dt.setDate(dt.getDate() + delta);
-      return formatDateStr(dt);
-    }
+    <div class="form-group">
+      <label>習慣名</label>
+      <input type="text" id="habit-name" class="form-input" placeholder="例：朝のストレッチ、水2L飲む">
+    </div>
 
-    function getDisplayDateLabel(dateStr) {
-      const today = getTodayStr();
-      if (dateStr === today) return '今日';
-      if (dateStr === addDays(today, -1)) return '昨日';
-      if (dateStr === addDays(today, -2)) return '一昨日';
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-      return `${m}月${d}日 (${weekdays[dt.getDay()]})`;
-    }
+    <div class="form-group">
+      <label>アイコン（絵文字1文字）</label>
+      <input type="text" id="habit-icon" class="form-input" value="💧" maxlength="4">
+    </div>
 
-    // =========================================================================
-    // 4. サンプルデータ生成 & LocalStorage永続化
-    // =========================================================================
-    function createInitialSampleData() {
-      const today = getTodayStr();
-      // 過去28日分のリアルなダミー達成履歴を生成
-      const generateHistory = (probability, includeToday = false) => {
-        const dates = [];
-        for (let i = 28; i >= 1; i--) {
-          if (Math.random() < probability) {
-            dates.push(addDays(today, -i));
-          }
-        }
-        // 直近3日は連続達成感が出るように調整
-        if (probability > 0.65) {
-          if (!dates.includes(addDays(today, -2))) dates.push(addDays(today, -2));
-          if (!dates.includes(addDays(today, -1))) dates.push(addDays(today, -1));
-        }
-        if (includeToday) dates.push(today);
-        return dates;
-      };
+    <div class="form-group">
+      <label>リマインダー曜日（複数選択可）</label>
+      <div class="weekday-selector" id="weekday-selector">
+        <button type="button" class="wd-btn" data-day="1">月</button>
+        <button type="button" class="wd-btn" data-day="2">火</button>
+        <button type="button" class="wd-btn" data-day="3">水</button>
+        <button type="button" class="wd-btn" data-day="4">木</button>
+        <button type="button" class="wd-btn" data-day="5">金</button>
+        <button type="button" class="wd-btn" data-day="6">土</button>
+        <button type="button" class="wd-btn" data-day="0">日</button>
+      </div>
+    </div>
 
-      return [
-        {
-          id: 'habit-1',
-          name: '毎日8,000歩歩く',
-          icon: '🚶',
-          color: '#10b981',
-          category: '運動',
-          completedDates: generateHistory(0.78, true)
-        },
-        {
-          id: 'habit-2',
-          name: '水を1.5L飲む',
-          icon: '💧',
-          color: '#3b82f6',
-          category: '水分',
-          completedDates: generateHistory(0.85, false)
-        },
-        {
-          id: 'habit-3',
-          name: '24時までに就寝',
-          icon: '🌙',
-          color: '#6366f1',
-          category: '睡眠',
-          completedDates: generateHistory(0.65, false)
-        },
-        {
-          id: 'habit-4',
-          name: 'ストレッチ10分',
-          icon: '🧘',
-          color: '#f59e0b',
-          category: '運動',
-          completedDates: generateHistory(0.72, false)
-        }
-      ];
-    }
+    <div class="form-group">
+      <label>リマインダー時間</label>
+      <input type="time" id="habit-time" class="form-input" value="08:00">
+    </div>
 
-    function loadData() {
+    <div class="form-group">
+      <label>テーマカラー</label>
+      <div class="color-row" id="color-row">
+        <div class="color-dot selected" data-color="#38BDF8" style="background:#38BDF8"></div>
+        <div class="color-dot" data-color="#10B981" style="background:#10B981"></div>
+        <div class="color-dot" data-color="#F59E0B" style="background:#F59E0B"></div>
+        <div class="color-dot" data-color="#EC4899" style="background:#EC4899"></div>
+        <div class="color-dot" data-color="#A855F7" style="background:#A855F7"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveHabit()">保存する</button>
+    <button class="btn btn-danger" id="delete-habit-btn" style="display:none;" onclick="deleteHabit()">この習慣を削除</button>
+    <button class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'habitpulse_v2_data';
+  const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
+
+  let state = {
+    habits: [
+      { id: 'h1', name: '水を2L飲む', icon: '💧', color: '#38BDF8', days: [1,2,3,4,5,6,0], time: '09:00' },
+      { id: 'h2', name: 'ストレッチ・運動', icon: '🏃', color: '#10B981', days: [1,3,5], time: '19:00' },
+      { id: 'h3', name: '23時までに就寝準備', icon: '🌙', color: '#A855F7', days: [0,1,2,3,4], time: '22:30' }
+    ],
+    logs: {}, // { 'YYYY-MM-DD': ['h1', 'h2'] }
+    pushSubscription: null
+  };
+
+  let selectedDate = formatDate(new Date());
+
+  function formatDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function loadState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.habits)) {
-            appState.habits = parsed.habits;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error('データの読み込みに失敗しました:', e);
-      }
-      // 初回アクセス時はサンプルデータを登録
-      appState.habits = createInitialSampleData();
-      saveData();
+        state = { ...state, ...JSON.parse(saved) };
+      } catch (e) {}
     }
-
-    function saveData() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          habits: appState.habits,
-          updatedAt: new Date().toISOString()
-        }));
-      } catch (e) {
-        showToast('保存容量が上限に達しています', '⚠️');
-      }
-    }
-
-    // =========================================================================
-    // 5. ストリーク（連続達成日数）計算ロジック
-    // =========================================================================
-    function calculateStreaks(completedDates) {
-      const set = new Set(completedDates);
-      const today = getTodayStr();
-      const yesterday = addDays(today, -1);
-
-      // 現在のストリーク（今日達成済みなら今日から遡る。未達成なら昨日から遡る）
-      let currentStreak = 0;
-      let cursor = set.has(today) ? today : (set.has(yesterday) ? yesterday : null);
-
-      while (cursor && set.has(cursor)) {
-        currentStreak++;
-        cursor = addDays(cursor, -1);
-      }
-
-      // 最長記録の計算
-      const sorted = Array.from(set).sort();
-      let bestStreak = 0;
-      let tempStreak = 0;
-      let prevDate = null;
-
-      for (const d of sorted) {
-        if (prevDate && addDays(prevDate, 1) === d) {
-          tempStreak++;
-        } else {
-          tempStreak = 1;
-        }
-        if (tempStreak > bestStreak) bestStreak = tempStreak;
-        prevDate = d;
-      }
-
-      return { currentStreak, bestStreak };
-    }
-
-    // =========================================================================
-    // 6. UIレンダリング関数群
-    // =========================================================================
-    function renderAll() {
-      renderWeekStrip();
-      renderTodayView();
-      if (appState.activeTab === 'stats') {
-        renderStatsView();
-      }
-      lucide.createIcons();
-    }
-
-    // 過去7日間の日付ストリップ描画
-    function renderWeekStrip() {
-      const strip = document.getElementById('week-strip');
-      const today = getTodayStr();
-      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-      let html = '';
-
-      for (let i = -6; i <= 0; i++) {
-        const dStr = addDays(today, i);
-        const [y, m, d] = dStr.split('-').map(Number);
-        const dt = new Date(y, m - 1, d);
-        const isSelected = dStr === appState.selectedDate;
-        const isToday = dStr === today;
-
-        // その日の達成率に応じたドット表示
-        const total = appState.habits.length;
-        const doneCount = appState.habits.filter(h => h.completedDates.includes(dStr)).length;
-        const allDone = total > 0 && doneCount === total;
-        const someDone = doneCount > 0;
-
-        html += `
-          <button onclick="selectDate('${dStr}')" class="flex flex-col items-center py-1.5 rounded-xl transition ${
-            isSelected
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300'
-          }">
-            <span class="text-[10px] font-medium ${isSelected ? 'text-blue-100' : 'text-slate-400 dark:text-zinc-500'}">${weekdays[dt.getDay()]}</span>
-            <span class="text-sm font-bold my-0.5 ${isToday && !isSelected ? 'text-blue-600 dark:text-blue-400' : ''}">${d}</span>
-            <span class="w-1.5 h-1.5 rounded-full ${
-              allDone
-                ? (isSelected ? 'bg-white' : 'bg-emerald-500')
-                : someDone
-                  ? (isSelected ? 'bg-blue-200' : 'bg-amber-400')
-                  : 'bg-transparent'
-            }"></span>
-          </button>
-        `;
-      }
-
-      strip.innerHTML = html;
-
-      // 選択日付ラベルと「今日に戻る」ボタン
-      document.getElementById('selected-date-label').textContent = `${getDisplayDateLabel(appState.selectedDate)}の記録`;
-      const jumpBtn = document.getElementById('jump-today-btn');
-      if (appState.selectedDate !== today) {
-        jumpBtn.classList.remove('hidden');
-      } else {
-        jumpBtn.classList.add('hidden');
-      }
-    }
-
-    // 今日の習慣リスト＆サマリーリング描画
-    function renderTodayView() {
-      const targetDate = appState.selectedDate;
-      const filteredHabits = appState.activeCategory === 'all'
-        ? appState.habits
-        : appState.habits.filter(h => h.category === appState.activeCategory);
-
-      // 全体の達成率計算（選択中の日付基準）
-      const totalAll = appState.habits.length;
-      const completedAll = appState.habits.filter(h => h.completedDates.includes(targetDate)).length;
-      const percent = totalAll === 0 ? 0 : Math.round((completedAll / totalAll) * 100);
-
-      // プログレスリング更新 (円周 = 2 * π * 32 ≈ 201.06)
-      const circumference = 201.06;
-      const offset = circumference - (percent / 100) * circumference;
-      const ringEl = document.getElementById('progress-ring');
-      ringEl.style.strokeDashoffset = offset;
-      ringEl.style.stroke = percent === 100 ? '#10b981' : '#3b82f6';
-
-      document.getElementById('progress-percent').textContent = `${percent}%`;
-      document.getElementById('summary-subtext').textContent = `${completedAll} / ${totalAll} 件の習慣を達成`;
-
-      const headlineEl = document.getElementById('summary-headline');
-      if (totalAll === 0) {
-        headlineEl.textContent = '習慣を追加しましょう';
-      } else if (percent === 100) {
-        headlineEl.textContent = '完璧です！すべて達成🎉';
-      } else if (percent >= 50) {
-        headlineEl.textContent = 'いい調子！あと少し🔥';
-      } else {
-        headlineEl.textContent = '今日も一歩ずつ進めよう';
-      }
-
-      // 最長アクティブストリークをバッジに表示
-      const maxCurrentStreak = appState.habits.reduce((max, h) => {
-        const { currentStreak } = calculateStreaks(h.completedDates);
-        return Math.max(max, currentStreak);
-      }, 0);
-      document.getElementById('total-streak-badge').textContent = `最大連続 ${maxCurrentStreak}日`;
-
-      // リスト描画
-      const listEl = document.getElementById('habit-list');
-      const emptyEl = document.getElementById('empty-state');
-
-      if (filteredHabits.length === 0) {
-        listEl.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        return;
-      } else {
-        emptyEl.classList.add('hidden');
-      }
-
-      listEl.innerHTML = filteredHabits.map(habit => {
-        const isDone = habit.completedDates.includes(targetDate);
-        const { currentStreak } = calculateStreaks(habit.completedDates);
-
-        // 直近7日間のミニドット生成
-        const miniDots = [];
-        for (let i = -6; i <= 0; i++) {
-          const d = addDays(getTodayStr(), i);
-          const done = habit.completedDates.includes(d);
-          miniDots.push(`<span class="w-2 h-2 rounded-[3px]" style="background-color: ${done ? habit.color : 'rgba(148, 163, 184, 0.25)'}"></span>`);
-        }
-
-        return `
-          <div id="card-${habit.id}" class="bg-white dark:bg-ios-cardDark rounded-2xl p-4 shadow-sm border transition-all duration-200 flex items-center justify-between gap-3 ${
-            isDone
-              ? 'border-emerald-500/40 dark:border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-950/10'
-              : 'border-slate-200/60 dark:border-zinc-800/80'
-          }">
-            <!-- 左側：チェックボタン＆習慣情報（タップで達成切替） -->
-            <div onclick="toggleHabitCompletion('${habit.id}')" class="flex items-center gap-3.5 flex-1 cursor-pointer min-w-0">
-              <button type="button" aria-label="達成切替" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 transition-transform duration-200 relative"
-                style="background-color: ${isDone ? habit.color : habit.color + '1A'}; color: ${isDone ? '#fff' : habit.color};">
-                ${isDone
-                  ? '<i data-lucide="check" class="w-6 h-6 stroke-[3] text-white"></i>'
-                  : `<span>${habit.icon}</span>`
-                }
-              </button>
-
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <h3 class="font-bold text-[15px] truncate ${isDone ? 'line-through text-slate-400 dark:text-zinc-500' : 'text-slate-900 dark:text-white'}">
-                    ${escapeHtml(habit.name)}
-                  </h3>
-                </div>
-                <div class="flex items-center gap-3 mt-1.5">
-                  <span class="inline-flex items-center gap-1 text-xs font-bold" style="color: ${habit.color}">
-                    <i data-lucide="flame" class="w-3.5 h-3.5 fill-current"></i>
-                    ${currentStreak}日連続
-                  </span>
-                  <div class="flex items-center gap-1" title="直近7日間">
-                    ${miniDots.join('')}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 右側：編集ボタン -->
-            <button type="button" onclick="openHabitModal('${habit.id}')" aria-label="編集" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition shrink-0">
-              <i data-lucide="more-horizontal" class="w-5 h-5"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // 分析・HabitKit風ヒートマップ画面の描画
-    function renderStatsView() {
-      const today = getTodayStr();
-
-      // 1. 週間達成率（直近7日間）
-      let possibleWeek = appState.habits.length * 7;
-      let actualWeek = 0;
-      for (let i = 0; i < 7; i++) {
-        const d = addDays(today, -i);
-        appState.habits.forEach(h => {
-          if (h.completedDates.includes(d)) actualWeek++;
-        });
-      }
-      const weeklyRate = possibleWeek === 0 ? 0 : Math.round((actualWeek / possibleWeek) * 100);
-      document.getElementById('stat-weekly-rate').textContent = `${weeklyRate}%`;
-
-      // 2. 累計達成数 & 最長ストリーク
-      let totalCompletions = 0;
-      let globalBestStreak = 0;
-      appState.habits.forEach(h => {
-        totalCompletions += h.completedDates.length;
-        const { bestStreak } = calculateStreaks(h.completedDates);
-        if (bestStreak > globalBestStreak) globalBestStreak = bestStreak;
-      });
-      document.getElementById('stat-total-completions').textContent = `${totalCompletions}回`;
-      document.getElementById('stat-best-streak').textContent = `${globalBestStreak}日`;
-
-      // 3. 各習慣のHabitKit風ヒートマップ（過去14週間 = 98日分のタイル表示）
-      const container = document.getElementById('heatmap-container');
-      if (appState.habits.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-10">習慣を追加するとここにヒートマップが表示されます</p>`;
-        return;
-      }
-
-      // 14週分（98日）のグリッドを日曜始まり〜土曜終わりで整列
-      const totalWeeks = 15;
-      const totalDays = totalWeeks * 7;
-
-      container.innerHTML = appState.habits.map(habit => {
-        const set = new Set(habit.completedDates);
-        const { currentStreak, bestStreak } = calculateStreaks(habit.completedDates);
-
-        // 過去totalDays分のマス目を生成（縦7行×横15列のCSS Grid-flow-col）
-        let tilesHtml = '';
-        for (let i = totalDays - 1; i >= 0; i--) {
-          const d = addDays(today, -i);
-          const done = set.has(d);
-          tilesHtml += `
-            <div title="${d}: ${done ? '達成' : '未達成'}"
-              class="w-3.5 h-3.5 rounded-[3px] transition-colors"
-              style="background-color: ${done ? habit.color : 'rgba(148, 163, 184, 0.18)'}">
-            </div>
-          `;
-        }
-
-        return `
-          <div class="bg-white dark:bg-ios-cardDark rounded-3xl p-4 shadow-sm border border-slate-200/50 dark:border-zinc-800/80 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg" style="background-color: ${habit.color}20">
-                  ${habit.icon}
-                </span>
-                <div>
-                  <h3 class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(habit.name)}</h3>
-                  <p class="text-[11px] text-slate-500 dark:text-zinc-400">累計 ${habit.completedDates.length}回達成</p>
-                </div>
-              </div>
-              <div class="text-right">
-                <span class="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full" style="background-color: ${habit.color}1A; color: ${habit.color}">
-                  🔥 ${currentStreak}日
-                </span>
-                <p class="text-[10px] text-slate-400 dark:text-zinc-500 mt-0.5">最長 ${bestStreak}日</p>
-              </div>
-            </div>
-
-            <!-- HabitKit風タイルグリッド（過去105日間） -->
-            <div class="overflow-x-auto no-scrollbar pt-1">
-              <div class="grid grid-rows-7 grid-flow-col gap-1 w-max mx-auto">
-                ${tilesHtml}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 7. インタラクション・アクション処理
-    // =========================================================================
-    function toggleHabitCompletion(habitId) {
-      const habit = appState.habits.find(h => h.id === habitId);
-      if (!habit) return;
-
-      const targetDate = appState.selectedDate;
-      const idx = habit.completedDates.indexOf(targetDate);
-
-      if (idx > -1) {
-        habit.completedDates.splice(idx, 1);
-      } else {
-        habit.completedDates.push(targetDate);
-        // 軽い触覚フィードバック（対応端末のみ）
-        if (navigator.vibrate) navigator.vibrate(15);
-      }
-
-      saveData();
-      renderAll();
-
-      // カードにバウンスアニメーション付与
-      const card = document.getElementById(`card-${habitId}`);
-      if (card) {
-        card.classList.remove('animate-pop');
-        void card.offsetWidth;
-        card.classList.add('animate-pop');
-      }
-    }
-
-    function selectDate(dateStr) {
-      appState.selectedDate = dateStr;
-      renderAll();
-    }
-
-    // =========================================================================
-    // 8. モーダル（追加・編集）制御
-    // =========================================================================
-    function initPickerOptions() {
-      const emojiPicker = document.getElementById('emoji-picker');
-      emojiPicker.innerHTML = EMOJI_CHOICES.map(emoji => `
-        <button type="button" onclick="selectEmoji('${emoji}')" data-emoji="${emoji}"
-          class="emoji-btn h-9 rounded-xl text-lg flex items-center justify-center hover:bg-white dark:hover:bg-zinc-700 transition">
-          ${emoji}
-        </button>
-      `).join('');
-
-      const colorPicker = document.getElementById('color-picker');
-      colorPicker.innerHTML = COLOR_CHOICES.map(c => `
-        <button type="button" onclick="selectColor('${c.hex}')" data-color="${c.hex}" aria-label="${c.name}"
-          class="color-btn w-8 h-8 rounded-full flex items-center justify-center transition transform hover:scale-110"
-          style="background-color: ${c.hex}">
-        </button>
-      `).join('');
-    }
-
-    function selectEmoji(emoji) {
-      document.getElementById('habit-icon').value = emoji;
-      document.querySelectorAll('.emoji-btn').forEach(btn => {
-        if (btn.dataset.emoji === emoji) {
-          btn.classList.add('bg-white', 'dark:bg-zinc-600', 'shadow-sm', 'scale-110');
-        } else {
-          btn.classList.remove('bg-white', 'dark:bg-zinc-600', 'shadow-sm', 'scale-110');
-        }
-      });
-    }
-
-    function selectColor(hex) {
-      document.getElementById('habit-color').value = hex;
-      document.querySelectorAll('.color-btn').forEach(btn => {
-        if (btn.dataset.color === hex) {
-          btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-white stroke-[3]"></i>`;
-          btn.classList.add('ring-2', 'ring-offset-2', 'ring-slate-400', 'dark:ring-offset-zinc-800');
-        } else {
-          btn.innerHTML = '';
-          btn.classList.remove('ring-2', 'ring-offset-2', 'ring-slate-400', 'dark:ring-offset-zinc-800');
-        }
-      });
-      lucide.createIcons();
-    }
-
-    function selectCategoryOption(cat) {
-      document.getElementById('habit-category').value = cat;
-      document.querySelectorAll('.cat-option').forEach(btn => {
-        if (btn.dataset.val === cat) {
-          btn.className = 'cat-option py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white transition';
-        } else {
-          btn.className = 'cat-option py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-ios-elevatedDark text-slate-600 dark:text-zinc-300 transition';
-        }
-      });
-    }
-
-    function openHabitModal(habitId = null) {
-      const modal = document.getElementById('habit-modal');
-      const deleteBtn = document.getElementById('delete-habit-btn');
-
-      if (habitId) {
-        const habit = appState.habits.find(h => h.id === habitId);
-        if (!habit) return;
-        document.getElementById('modal-title').textContent = '習慣を編集';
-        document.getElementById('habit-id').value = habit.id;
-        document.getElementById('habit-name').value = habit.name;
-        selectCategoryOption(habit.category);
-        selectEmoji(habit.icon);
-        selectColor(habit.color);
-        deleteBtn.classList.remove('hidden');
-        deleteBtn.onclick = () => confirmDeleteHabit(habit.id, habit.name);
-      } else {
-        document.getElementById('modal-title').textContent = '新しい習慣を追加';
-        document.getElementById('habit-id').value = '';
-        document.getElementById('habit-name').value = '';
-        selectCategoryOption('運動');
-        selectEmoji('🚶');
-        selectColor('#10b981');
-        deleteBtn.classList.add('hidden');
-      }
-
-      modal.classList.remove('hidden');
-    }
-
-    function closeHabitModal() {
-      document.getElementById('habit-modal').classList.add('hidden');
-    }
-
-    function confirmDeleteHabit(habitId, habitName) {
-      openConfirmModal(
-        '習慣を削除しますか？',
-        `「${habitName}」とこれまでの達成履歴が完全に削除されます。`,
-        () => {
-          appState.habits = appState.habits.filter(h => h.id !== habitId);
-          saveData();
-          closeHabitModal();
-          renderAll();
-          showToast('習慣を削除しました', '🗑️');
-        }
-      );
-    }
-
-    // =========================================================================
-    // 9. 確認ダイアログ & トースト通知
-    // =========================================================================
-    let confirmCallback = null;
-
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      confirmCallback = onConfirm;
-      document.getElementById('confirm-modal').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      confirmCallback = null;
-    }
-
-    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-      if (confirmCallback) confirmCallback();
-      closeConfirmModal();
-    });
-
-    let toastTimer = null;
-    function showToast(text, icon = '✅') {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-text').textContent = text;
-      document.getElementById('toast-icon').textContent = icon;
-      toast.classList.remove('opacity-0', 'translate-y-[-10px]');
-      toast.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-[-10px]');
-      }, 2400);
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    // =========================================================================
-    // 10. イベントリスナー登録 & 初期化
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      // テーマ初期化（OS設定または保存済み設定）
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-      }
-
-      // ダークモード切替
-      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-      });
-
-      // 今日へ戻るボタン
-      document.getElementById('jump-today-btn').addEventListener('click', () => {
-        selectDate(getTodayStr());
-      });
-
-      // カテゴリフィルター切替
-      document.querySelectorAll('.cat-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          appState.activeCategory = btn.dataset.cat;
-          document.querySelectorAll('.cat-chip').forEach(b => {
-            b.className = 'cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-cardDark text-slate-600 dark:text-zinc-300 border border-slate-200/70 dark:border-zinc-800 shrink-0 transition';
-          });
-          btn.className = 'cat-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shrink-0 transition';
-          renderTodayView();
-          lucide.createIcons();
-        });
-      });
-
-      // 下部タブナビゲーション切替
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab;
-          appState.activeTab = tab;
-
-          document.querySelectorAll('.nav-btn').forEach(b => {
-            b.classList.remove('text-blue-600', 'dark:text-blue-400');
-            b.classList.add('text-slate-400', 'dark:text-zinc-500');
-          });
-          btn.classList.remove('text-slate-400', 'dark:text-zinc-500');
-          btn.classList.add('text-blue-600', 'dark:text-blue-400');
-
-          document.getElementById('view-today').classList.toggle('hidden', tab !== 'today');
-          document.getElementById('view-stats').classList.toggle('hidden', tab !== 'stats');
-          document.getElementById('view-settings').classList.toggle('hidden', tab !== 'settings');
-
-          const titles = {
-            today: ['TODAY', '今日の習慣'],
-            stats: ['ANALYTICS', '記録とヒートマップ'],
-            settings: ['SETTINGS', '設定・バックアップ']
-          };
-          document.getElementById('header-subtitle').textContent = titles[tab][0];
-          document.getElementById('header-title').textContent = titles[tab][1];
-
-          renderAll();
-        });
-      });
-
-      // モーダル関連イベント
-      initPickerOptions();
-      document.getElementById('open-add-modal-btn').addEventListener('click', () => openHabitModal());
-      document.getElementById('close-modal-btn').addEventListener('click', closeHabitModal);
-      document.getElementById('modal-backdrop').addEventListener('click', closeHabitModal);
-
-      document.querySelectorAll('.cat-option').forEach(btn => {
-        btn.addEventListener('click', () => selectCategoryOption(btn.dataset.val));
-      });
-
-      // 習慣フォーム保存
-      document.getElementById('habit-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('habit-id').value;
-        const name = document.getElementById('habit-name').value.trim();
-        const category = document.getElementById('habit-category').value;
-        const icon = document.getElementById('habit-icon').value;
-        const color = document.getElementById('habit-color').value;
-
-        if (!name) return;
-
-        if (id) {
-          const habit = appState.habits.find(h => h.id === id);
-          if (habit) {
-            habit.name = name;
-            habit.category = category;
-            habit.icon = icon;
-            habit.color = color;
-          }
-          showToast('習慣を更新しました');
-        } else {
-          appState.habits.push({
-            id: 'habit-' + Date.now(),
-            name,
-            category,
-            icon,
-            color,
-            completedDates: []
-          });
-          showToast('新しい習慣を追加しました');
-        }
-
-        saveData();
-        closeHabitModal();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updatePushExportBox();
+  }
+
+  function renderWeekStrip() {
+    const container = document.getElementById('week-strip');
+    container.innerHTML = '';
+    const today = new Date();
+    for (let i = -5; i <= 1; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + i);
+      const dateStr = formatDate(d);
+      const el = document.createElement('div');
+      el.className = 'day-item' + (dateStr === selectedDate ? ' active' : '');
+      el.innerHTML = `<span class="day-name">${DAY_NAMES[d.getDay()]}</span><span class="day-num">${d.getDate()}</span>`;
+      el.onclick = () => {
+        selectedDate = dateStr;
         renderAll();
-      });
+      };
+      container.appendChild(el);
+    }
+  }
 
-      // JSONエクスポート
-      document.getElementById('export-json-btn').addEventListener('click', () => {
-        const dataStr = JSON.stringify({ habits: appState.habits, exportedAt: new Date().toISOString() }, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `habitpulse-backup-${getTodayStr()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('バックアップを書き出しました', '📥');
-      });
+  function calcStreak(habitId) {
+    let streak = 0;
+    const d = new Date();
+    while (true) {
+      const ds = formatDate(d);
+      if ((state.logs[ds] || []).includes(habitId)) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        if (ds === formatDate(new Date())) {
+          d.setDate(d.getDate() - 1);
+          continue;
+        }
+        break;
+      }
+    }
+    return streak;
+  }
 
-      // JSONインポート
-      document.getElementById('import-json-input').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          try {
-            const parsed = JSON.parse(event.target.result);
-            if (Array.isArray(parsed.habits)) {
-              appState.habits = parsed.habits;
-              saveData();
-              renderAll();
-              showToast('データを復元しました', '🎉');
-            } else {
-              showToast('無効なファイル形式です', '⚠️');
-            }
-          } catch (err) {
-            showToast('ファイルの読み込みに失敗しました', '⚠️');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
+  function formatReminderText(days, time) {
+    if (!days || days.length === 0 || !time) return '通知なし';
+    const order = [1,2,3,4,5,6,0];
+    const sorted = [...days].sort((a,b) => order.indexOf(a) - order.indexOf(b));
+    const label = sorted.length === 7 ? '毎日' : sorted.map(d => DAY_NAMES[d]).join('・');
+    return `🔔 ${label} ${time}`;
+  }
 
-      // デモデータ復元
-      document.getElementById('load-demo-btn').addEventListener('click', () => {
-        openConfirmModal(
-          'サンプルデータを復元',
-          '現在のデータを上書きして、4つの健康習慣と過去28日分のサンプル記録をセットしますか？',
-          () => {
-            appState.habits = createInitialSampleData();
-            saveData();
-            renderAll();
-            showToast('サンプルデータをセットしました', '✨');
-          }
-        );
-      });
+  function renderHabits() {
+    const list = document.getElementById('habit-list');
+    list.innerHTML = '';
+    const completedIds = state.logs[selectedDate] || [];
 
-      // 全データ初期化
-      document.getElementById('reset-all-btn').addEventListener('click', () => {
-        openConfirmModal(
-          'すべてのデータを初期化',
-          '登録した習慣と達成履歴がすべて消去されます。よろしいですか？',
-          () => {
-            appState.habits = [];
-            saveData();
-            renderAll();
-            showToast('データを初期化しました', '🗑️');
-          }
-        );
-      });
-
-      // 初期データ読み込み＆描画
-      loadData();
-      renderAll();
+    state.habits.forEach(h => {
+      const isDone = completedIds.includes(h.id);
+      const streak = calcStreak(h.id);
+      const card = document.createElement('div');
+      card.className = 'habit-card' + (isDone ? ' completed' : '');
+      card.innerHTML = `
+        <div class="habit-left" onclick="toggleHabit('${h.id}')">
+          <div class="habit-icon" style="background:${h.color}22; color:${h.color}">${h.icon}</div>
+          <div class="habit-details">
+            <div class="habit-title">${h.name}</div>
+            <div class="habit-meta">
+              <span>🔥 ${streak}日連続</span>
+              <span class="reminder-badge">${formatReminderText(h.days, h.time)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="habit-actions">
+          <button class="edit-btn" onclick="openModal('${h.id}')">✎</button>
+          <button class="check-btn" onclick="toggleHabit('${h.id}')">✓</button>
+        </div>
+      `;
+      list.appendChild(card);
     });
-  </script>
+
+    const total = state.habits.length;
+    const doneCount = state.habits.filter(h => completedIds.includes(h.id)).length;
+    const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+    document.getElementById('progress-percent').textContent = `${pct}%`;
+    document.getElementById('progress-subtext').textContent = `${doneCount} / ${total} 個完了`;
+    const todayStr = formatDate(new Date());
+    document.getElementById('selected-date-label').textContent = selectedDate === todayStr ? '今日の達成状況' : `${selectedDate} の記録`;
+    const offset = 188.5 - (188.5 * pct) / 100;
+    document.getElementById('progress-ring').style.strokeDashoffset = offset;
+  }
+
+  function toggleHabit(id) {
+    if (!state.logs[selectedDate]) state.logs[selectedDate] = [];
+    const idx = state.logs[selectedDate].indexOf(id);
+    if (idx >= 0) {
+      state.logs[selectedDate].splice(idx, 1);
+    } else {
+      state.logs[selectedDate].push(id);
+    }
+    saveState();
+    renderAll();
+  }
+
+  function renderHeatmaps() {
+    const container = document.getElementById('heatmap-container');
+    container.innerHTML = '';
+    const today = new Date();
+
+    state.habits.forEach(h => {
+      const card = document.createElement('div');
+      card.className = 'heatmap-card';
+      let cellsHtml = '';
+      let totalDone = 0;
+
+      for (let i = 104; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const ds = formatDate(d);
+        const done = (state.logs[ds] || []).includes(h.id);
+        if (done) totalDone++;
+        const bg = done ? h.color : '#334155';
+        cellsHtml += `<div class="heat-cell" style="background:${bg}" title="${ds}"></div>`;
+      }
+
+      card.innerHTML = `
+        <div class="heatmap-header">
+          <strong>${h.icon} ${h.name}</strong>
+          <span style="font-size:12px; color:#94A3B8;">過去105日で ${totalDone} 日達成</span>
+        </div>
+        <div class="heatmap-grid">${cellsHtml}</div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function switchView(name, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(`view-${name}`).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (name === 'history') renderHeatmaps();
+    if (name === 'settings') updatePushStatusUI();
+  }
+
+  // Modal & Form
+  document.querySelectorAll('.wd-btn').forEach(btn => {
+    btn.onclick = () => btn.classList.toggle('selected');
+  });
+
+  document.querySelectorAll('.color-dot').forEach(dot => {
+    dot.onclick = () => {
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+      dot.classList.add('selected');
+    };
+  });
+
+  function openModal(habitId = null) {
+    const modal = document.getElementById('habit-modal');
+    document.getElementById('edit-habit-id').value = habitId || '';
+    document.querySelectorAll('.wd-btn').forEach(b => b.classList.remove('selected'));
+
+    if (habitId) {
+      const h = state.habits.find(x => x.id === habitId);
+      document.getElementById('modal-title').textContent = '習慣を編集';
+      document.getElementById('habit-name').value = h.name;
+      document.getElementById('habit-icon').value = h.icon;
+      document.getElementById('habit-time').value = h.time || '08:00';
+      (h.days || []).forEach(day => {
+        const btn = document.querySelector(`.wd-btn[data-day="${day}"]`);
+        if (btn) btn.classList.add('selected');
+      });
+      document.querySelectorAll('.color-dot').forEach(d => {
+        d.classList.toggle('selected', d.dataset.color === h.color);
+      });
+      document.getElementById('delete-habit-btn').style.display = 'block';
+    } else {
+      document.getElementById('modal-title').textContent = '新しい習慣を追加';
+      document.getElementById('habit-name').value = '';
+      document.getElementById('habit-icon').value = '✨';
+      document.getElementById('habit-time').value = '08:00';
+      [1,2,3,4,5,6,0].forEach(day => {
+        document.querySelector(`.wd-btn[data-day="${day}"]`).classList.add('selected');
+      });
+      document.getElementById('delete-habit-btn').style.display = 'none';
+    }
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('habit-modal').classList.remove('open');
+  }
+
+  function saveHabit() {
+    const id = document.getElementById('edit-habit-id').value;
+    const name = document.getElementById('habit-name').value.trim();
+    if (!name) return alert('習慣名を入力してください');
+
+    const icon = document.getElementById('habit-icon').value.trim() || '✅';
+    const time = document.getElementById('habit-time').value;
+    const days = Array.from(document.querySelectorAll('.wd-btn.selected')).map(b => Number(b.dataset.day));
+    const colorEl = document.querySelector('.color-dot.selected');
+    const color = colorEl ? colorEl.dataset.color : '#38BDF8';
+
+    if (id) {
+      const idx = state.habits.findIndex(x => x.id === id);
+      if (idx >= 0) state.habits[idx] = { id, name, icon, color, days, time };
+    } else {
+      state.habits.push({ id: 'h' + Date.now(), name, icon, color, days, time });
+    }
+    saveState();
+    closeModal();
+    renderAll();
+  }
+
+  function deleteHabit() {
+    const id = document.getElementById('edit-habit-id').value;
+    if (!confirm('この習慣を削除しますか？')) return;
+    state.habits = state.habits.filter(h => h.id !== id);
+    saveState();
+    closeModal();
+    renderAll();
+  }
+
+  // Service Worker & Web Push
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(console.error);
+  }
+
+  function updatePushStatusUI() {
+    const pill = document.getElementById('push-status');
+    if (!('Notification' in window)) {
+      pill.textContent = '通知ステータス: 未対応（ホーム画面に追加して起動してください）';
+      return;
+    }
+    const perm = Notification.permission;
+    const map = { granted: '✅ 許可済み', denied: '🚫 ブロック中（iPhone設定から変更可）', default: '⏳ 未設定' };
+    pill.textContent = `通知ステータス: ${map[perm] || perm}`;
+    updatePushExportBox();
+  }
+
+  async function enableWebPush() {
+    if (!('Notification' in window)) {
+      return alert('Safariの共有ボタンから「ホーム画面に追加」したアイコンで開いてから実行してください。');
+    }
+    const perm = await Notification.requestPermission();
+    updatePushStatusUI();
+    if (perm !== 'granted') return alert('通知が許可されませんでした。');
+
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      // VAPID公開鍵を設定してPushManager購読を行う場合のサンプル鍵
+      const sub = await reg.pushManager.getSubscription();
+      state.pushSubscription = sub ? sub.toJSON() : { note: 'VAPID公開鍵を設定するとendpointが発行されます', permission: 'granted' };
+      saveState();
+      alert('通知が許可されました！');
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function sendTestNotification() {
+    if (!('Notification' in window) || Notification.permission !== 'granted') {
+      return alert('先に「通知を許可」ボタンを押してください。');
+    }
+    const reg = await navigator.serviceWorker.ready;
+    reg.showNotification('🔥 HabitPulse テスト通知', {
+      body: 'リマインダー通知は正常に動作しています！',
+      icon: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f525.png'
+    });
+  }
+
+  function updatePushExportBox() {
+    const box = document.getElementById('push-export-box');
+    if (!box) return;
+    const payload = {
+      subscription: state.pushSubscription,
+      schedules: state.habits.map(h => ({
+        id: h.id,
+        name: h.name,
+        icon: h.icon,
+        days: h.days,
+        time: h.time
+      }))
+    };
+    box.value = JSON.stringify(payload, null, 2);
+  }
+
+  function copyPushConfig() {
+    const box = document.getElementById('push-export-box');
+    box.select();
+    navigator.clipboard.writeText(box.value);
+    alert('JSONをクリップボードにコピーしました！');
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `habitpulse-backup-${formatDate(new Date())}.json`;
+    a.click();
+  }
+
+  function resetAllData() {
+    if (!confirm('すべての習慣と記録を初期化しますか？')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  function renderAll() {
+    renderWeekStrip();
+    renderHabits();
+  }
+
+  loadState();
+  renderAll();
+  updatePushStatusUI();
+</script>
 </body>
 </html>
